@@ -1,18 +1,20 @@
 // Season's Bounty — main.js
 // Boots the game: state, the day loop, every player action, the screenshot
-// scenes (?scene=cover|planting|growth|harvest) and the scripted self-test
-// (?selftest=1) that plays the game end to end and reports what happened.
+// scenes (?scene=cover|planting|growth|harvest), the scripted self-test
+// (?selftest=1) that plays the game end to end, and the economy autosim
+// (?autosim=1) that plays greedy, steady and lazy 28-day years with the same
+// actions a player uses, to check the goal is hard but reachable.
 
 import { drawGame } from './render.js';
 import { attachInput } from './input.js';
 import { createPlot, tillPlot, clearPlot, plantInPlot, waterPlot, fertilizePlot, advancePlot, isMature } from './soil.js';
 import { CROPS, CROP_ORDER, effectiveDays, harvestValue, stageOf } from './crops.js';
 import { seasonOfDay, TOTAL_DAYS } from './seasons.js';
-import { createInventory, buySeed, buyFertilizer, addHarvest, sellAll, harvestTotalCount } from './inventory.js';
+import { createInventory, buySeed, buyFertilizer, addHarvest, sellAll, harvestTotalCount, harvestTotalValue, FERTILIZER_PRICE } from './inventory.js';
 import { Sfx } from './audio.js';
 import { plotRect } from './layout.js';
 
-const GOAL_COINS = 150;
+const GOAL_COINS = 900;
 
 export function createState() {
   return {
@@ -104,17 +106,17 @@ function makeActions(state) {
         plant: 'Plant: click a tilled bed to sow ' + CROPS[state.selectedSeed].name + '.',
         water: 'Water: click a bed to soak its soil.',
         harvest: 'Harvest: click a READY crop to pick it.',
-        fertilizer: 'Feed: click a bed to feed it for 3 days. (BUY a bag on the right of this row, 5 coins.)',
+        fertilizer: 'Feed: click a bed to feed it for 3 days. (BUY a bag on the right of this row, ' + FERTILIZER_PRICE + ' coins.)',
       };
       setMessage(state, hints[tool]);
       if (tool === 'fertilizer' && state._feedBuyArmed) {
         // Second click on the Feed tool buys a bag.
         if (buyFertilizer(state.inv)) {
           state.sfx.coin();
-          setMessage(state, 'Bought a bag of fertilizer (5 coins).');
+          setMessage(state, 'Bought a bag of fertilizer (' + FERTILIZER_PRICE + ' coins).');
         } else {
           state.sfx.error();
-          setMessage(state, 'Not enough coins for fertilizer (5 coins).');
+          setMessage(state, 'Not enough coins for fertilizer (' + FERTILIZER_PRICE + ' coins).');
         }
         state._feedBuyArmed = false;
       } else if (tool === 'fertilizer') {
@@ -148,10 +150,10 @@ function makeActions(state) {
     buyFertilizer() {
       if (buyFertilizer(state.inv)) {
         state.sfx.coin();
-        setMessage(state, 'Bought a bag of fertilizer (5 coins). Feed a bed to use it!');
+        setMessage(state, 'Bought a bag of fertilizer (' + FERTILIZER_PRICE + ' coins). Feed a bed to use it!');
       } else {
         state.sfx.error();
-        setMessage(state, 'Not enough coins for fertilizer (5 coins).');
+        setMessage(state, 'Not enough coins for fertilizer (' + FERTILIZER_PRICE + ' coins).');
       }
     },
 
@@ -270,7 +272,7 @@ function makeActions(state) {
         }
         if (state.inv.fertilizer <= 0) {
           state.sfx.error();
-          setMessage(state, 'Out of fertilizer — click the Feed tool again to buy a bag (5 coins).');
+          setMessage(state, 'Out of fertilizer — click the Feed tool again to buy a bag (' + FERTILIZER_PRICE + ' coins).');
           return;
         }
         state.inv.fertilizer -= 1;
@@ -358,9 +360,9 @@ function applyScene(state, name) {
     setMessage(state, 'Day 1 — hoe the wild beds, then plant!');
   } else if (name === 'growth') {
     state.day = 12;
-    state.inv.coins = 64;
+    state.inv.coins = 183;
     state.inv.seeds = { radish: 2, lettuce: 2, strawberry: 3, tomato: 4, pumpkin: 1, cabbage: 2 };
-    state.inv.harvest = { radish: { count: 2, value: 16 } };
+    state.inv.harvest = { tomato: { count: 2, value: 60 }, strawberry: { count: 1, value: 11 } };
     state.selectedSeed = 'tomato';
     presetPlot(state, 0, { moisture: 2, crop: 'tomato', growth: 3 });
     presetPlot(state, 1, { moisture: 2, crop: 'strawberry', growth: 2 });
@@ -375,12 +377,12 @@ function applyScene(state, name) {
     setMessage(state, 'Day 12 — everything is growing! Keep watering.');
   } else if (name === 'harvest') {
     state.day = 20;
-    state.inv.coins = 132;
+    state.inv.coins = 498;
     state.inv.seeds = { radish: 1, lettuce: 1, strawberry: 2, tomato: 2, pumpkin: 3, cabbage: 2 };
     state.inv.harvest = {
-      tomato: { count: 3, value: 72 },
-      strawberry: { count: 2, value: 36 },
-      radish: { count: 4, value: 32 },
+      pumpkin: { count: 3, value: 126 },
+      tomato: { count: 2, value: 30 },
+      radish: { count: 4, value: 20 },
     };
     state.tool = 'harvest';
     state.selectedSeed = 'pumpkin';
@@ -392,16 +394,18 @@ function applyScene(state, name) {
     presetPlot(state, 5, { moisture: 1, crop: 'tomato', growth: 5 });
     presetPlot(state, 6, { moisture: 0, crop: 'lettuce', growth: 3 });
     presetPlot(state, 7, { moisture: 2, crop: 'pumpkin', growth: 6 });
-    presetPlot(state, 8, { moisture: 1 });
+    presetPlot(state, 8, { moisture: 1, crop: 'cabbage', growth: 3 });
+    presetPlot(state, 9, { moisture: 2, crop: 'radish', growth: 1 });
+    presetPlot(state, 10, { moisture: 1, crop: 'lettuce', growth: 2 });
+    presetPlot(state, 11, { moisture: 2, crop: 'pumpkin', growth: 4 });
     setMessage(state, 'Day 20 — pumpkins are ripe! Harvest, then sell.');
   } else {
     // cover: Summer, beds at every stage, full panels.
     state.day = 10;
-    state.inv.coins = 87;
+    state.inv.coins = 128;
     state.inv.seeds = { radish: 4, lettuce: 3, strawberry: 2, tomato: 5, pumpkin: 1, cabbage: 2 };
     state.inv.harvest = {
-      tomato: { count: 3, value: 72 },
-      strawberry: { count: 2, value: 36 },
+      tomato: { count: 2, value: 60 },
     };
     state.selectedSeed = 'strawberry';
     presetPlot(state, 0, { moisture: 2, crop: 'radish', growth: 0 });
@@ -418,6 +422,151 @@ function applyScene(state, name) {
     presetPlot(state, 11, { moisture: 2, crop: 'pumpkin', growth: 6 });
     setMessage(state, 'Day 10 — Summer! Tomatoes pay double today.');
   }
+}
+
+// Economy autosim: two scripted 28-day years using the same player actions.
+// Greedy: hoe everything, plant the best coins-per-day crop (counting the
+// season bonus at harvest time), water daily, feed slow crops, sell daily.
+// Lazy: hoe once, plant only the starting seeds, water every third day,
+// never buy, never feed. The goal is fair when greedy wins late and lazy
+// loses by a lot.
+function profitRatePerDay(cropId, day) {
+  const season = seasonOfDay(day);
+  const days = effectiveDays(cropId, season.id);
+  const harvestDay = day + days;
+  const value = harvestValue(cropId, seasonOfDay(harvestDay).id);
+  return (value - CROPS[cropId].price) / days;
+}
+
+function greedyDay(state, actions, useFeed) {
+  const season = seasonOfDay(state.day);
+  actions.selectTool('harvest');
+  for (let i = 0; i < 12; i++) {
+    if (isMature(state.plots[i], season.id)) actions.useToolOnPlot(i);
+  }
+  actions.sellAll();
+  actions.selectTool('hoe');
+  for (let i = 0; i < 12; i++) {
+    const p = state.plots[i];
+    if (p.wilted || !p.tilled) actions.useToolOnPlot(i);
+  }
+  const ranked = [...CROP_ORDER].sort((a, b) => profitRatePerDay(b, state.day) - profitRatePerDay(a, state.day));
+  for (let i = 0; i < 12; i++) {
+    const p = state.plots[i];
+    if (!p.tilled || p.crop || p.wilted) continue;
+    for (const id of ranked) {
+      if (state.inv.seeds[id] <= 0) {
+        if (state.inv.coins >= CROPS[id].price) actions.buySeed(CROP_ORDER.indexOf(id));
+        else continue;
+      }
+      if (state.inv.seeds[id] > 0) {
+        actions.selectSeed(CROP_ORDER.indexOf(id));
+        actions.selectTool('plant');
+        actions.useToolOnPlot(i);
+        break;
+      }
+    }
+  }
+  if (useFeed) {
+    if (state.inv.fertilizer <= 0 && state.inv.coins >= 40) actions.buyFertilizer();
+    actions.selectTool('fertilizer');
+    for (let i = 0; i < 12; i++) {
+      const p = state.plots[i];
+      if (p.crop && p.fertilizer === 0 && CROPS[p.crop.type].days >= 5 && state.inv.fertilizer > 0) actions.useToolOnPlot(i);
+    }
+    state._feedBuyArmed = false; // test hook only: selecting Feed daily must not buy bags by itself
+  }
+  actions.selectTool('water');
+  for (let i = 0; i < 12; i++) {
+    if (state.plots[i].tilled) actions.useToolOnPlot(i);
+  }
+  actions.sellAll();
+}
+
+function lazyDay(state, actions) {
+  const season = seasonOfDay(state.day);
+  if (state.day === 1) {
+    actions.selectTool('hoe');
+    for (let i = 0; i < 12; i++) actions.useToolOnPlot(i);
+    const plan = ['radish', 'radish', 'radish', 'lettuce', 'lettuce'];
+    plan.forEach((id, k) => {
+      actions.selectSeed(CROP_ORDER.indexOf(id));
+      actions.selectTool('plant');
+      actions.useToolOnPlot(k);
+    });
+  }
+  if (state.day % 3 === 1) {
+    actions.selectTool('water');
+    for (let i = 0; i < 12; i++) {
+      if (state.plots[i].tilled) actions.useToolOnPlot(i);
+    }
+  }
+  actions.selectTool('harvest');
+  for (let i = 0; i < 12; i++) {
+    if (isMature(state.plots[i], season.id)) actions.useToolOnPlot(i);
+  }
+  actions.sellAll();
+}
+
+function runAutoSim(state, actions) {
+  const checkpoints = [1, 7, 10, 12, 14, 20, 21, 25, 28];
+  const out = { goal: state.goal };
+  try {
+    actions.startGame();
+    const greedy = { coinsByDay: {}, goalDay: null };
+    for (let d = 1; d <= TOTAL_DAYS; d++) {
+      greedyDay(state, actions, true);
+      const wealth = state.inv.coins + harvestTotalValue(state.inv);
+      if (checkpoints.includes(state.day)) greedy.coinsByDay[state.day] = wealth;
+      if (greedy.goalDay === null && wealth >= state.goal) greedy.goalDay = state.day;
+      actions.endDay();
+      if (state.screen === 'summary') actions.nextDay();
+      if (state.screen === 'end') break;
+    }
+    greedy.finalCoins = state.inv.coins + harvestTotalValue(state.inv);
+    greedy.won = state.won;
+    out.greedy = greedy;
+
+    // Steady: same as greedy but never fertilizes — a good casual player.
+    actions.restart();
+    const steady = { coinsByDay: {}, goalDay: null };
+    for (let d = 1; d <= TOTAL_DAYS; d++) {
+      greedyDay(state, actions, false);
+      const wealth = state.inv.coins + harvestTotalValue(state.inv);
+      if (checkpoints.includes(state.day)) steady.coinsByDay[state.day] = wealth;
+      if (steady.goalDay === null && wealth >= state.goal) steady.goalDay = state.day;
+      actions.endDay();
+      if (state.screen === 'summary') actions.nextDay();
+      if (state.screen === 'end') break;
+    }
+    steady.finalCoins = state.inv.coins + harvestTotalValue(state.inv);
+    steady.won = state.won;
+    out.steady = steady;
+
+    actions.restart();
+    const lazy = { coinsByDay: {}, goalDay: null };
+    for (let d = 1; d <= TOTAL_DAYS; d++) {
+      lazyDay(state, actions);
+      const wealth = state.inv.coins + harvestTotalValue(state.inv);
+      if (checkpoints.includes(state.day)) lazy.coinsByDay[state.day] = wealth;
+      if (lazy.goalDay === null && wealth >= state.goal) lazy.goalDay = state.day;
+      actions.endDay();
+      if (state.screen === 'summary') actions.nextDay();
+      if (state.screen === 'end') break;
+    }
+    lazy.finalCoins = state.inv.coins + harvestTotalValue(state.inv);
+    lazy.won = state.won;
+    out.lazy = lazy;
+  } catch (err) {
+    out.error = String(err && err.message ? err.message : err);
+  }
+  const pre = document.getElementById('autosim');
+  if (pre) {
+    pre.hidden = false;
+    pre.textContent = JSON.stringify(out);
+  }
+  document.title = 'AUTOSIM greedy=' + (out.greedy ? out.greedy.finalCoins : '?') + ' steady=' + (out.steady ? out.steady.finalCoins : '?') + ' lazy=' + (out.lazy ? out.lazy.finalCoins : '?');
+  window.__autosim = out;
 }
 
 // Scripted end-to-end playthrough in a real browser, for verification.
@@ -457,13 +606,13 @@ function runSelfTest(state, actions) {
 
     const coinsBefore = state.inv.coins;
     actions.sellAll();
-    check('sell basket pays 8', state.inv.coins === coinsBefore + 8, 'coins ' + coinsBefore + '->' + state.inv.coins);
+    check('sell basket pays 5', state.inv.coins === coinsBefore + 5, 'coins ' + coinsBefore + '->' + state.inv.coins);
 
     const coinsBeforeBuy = state.inv.coins;
     actions.buySeed(3); // tomato, 8 coins
     check('buy tomato seed', state.inv.seeds.tomato === 1 && state.inv.coins === coinsBeforeBuy - 8, 'coins=' + state.inv.coins);
 
-    check('spring strawberry bonus x2', harvestValue('strawberry', 'spring') === 36, 'value=' + harvestValue('strawberry', 'spring'));
+    check('spring strawberry bonus x2', harvestValue('strawberry', 'spring') === 22, 'value=' + harvestValue('strawberry', 'spring'));
     check('winter tomato needs +1 day', effectiveDays('tomato', 'winter') === 6, 'days=' + effectiveDays('tomato', 'winter'));
     check('cabbage unaffected by winter', effectiveDays('cabbage', 'winter') === 4, 'days=' + effectiveDays('cabbage', 'winter'));
     check('growth stages', stageOf(0, 5) === 0 && stageOf(1, 5) === 1 && stageOf(3, 5) === 2 && stageOf(5, 5) === 3, 'stages ok');
@@ -508,13 +657,13 @@ function boot() {
   const debugScreen = params.get('screen');
   if (debugScreen === 'summary') {
     state.screen = 'summary';
-    state.stats = { day: 12, grew: 5, matured: 2, wilted: 1, earnedToday: 24, basketCount: 3, totalHarvested: 9, totalEarned: 120 };
+    state.stats = { day: 12, grew: 5, matured: 2, wilted: 1, earnedToday: 32, basketCount: 4, totalHarvested: 14, totalEarned: 240 };
   } else if (debugScreen === 'end') {
     state.screen = 'end';
     state.won = true;
-    state.inv.coins = 167;
+    state.inv.coins = 940;
     state.stats.totalHarvested = 41;
-    state.stats.totalEarned = 210;
+    state.stats.totalEarned = 1080;
   }
 
   attachInput(canvas, state, actions);
@@ -542,6 +691,10 @@ function boot() {
 
   if (params.get('selftest') === '1') {
     setTimeout(() => runSelfTest(state, actions), 300);
+  }
+
+  if (params.get('autosim') === '1') {
+    setTimeout(() => runAutoSim(state, actions), 300);
   }
 }
 

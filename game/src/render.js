@@ -13,7 +13,7 @@ import {
 import { CROPS, CROP_ORDER, stageOf, effectiveDays, harvestValue, isBonusSeason } from './crops.js';
 import { SEASONS, seasonIndexOfDay, seasonDayOfYear, seasonOfDay, bonusText, winterNote } from './seasons.js';
 import { isMature } from './soil.js';
-import { harvestTotalValue, harvestTotalCount } from './inventory.js';
+import { harvestTotalValue, harvestTotalCount, FERTILIZER_PRICE } from './inventory.js';
 import { summaryLines, endLines, HINT_LINES } from './ui.js';
 
 const CREAM = '#fdf6e3';
@@ -388,7 +388,7 @@ function drawLeftPanel(ctx, state) {
       roundRect(ctx, r.x + r.w - 66, r.y + 7, 58, 22, 5);
       ctx.fillStyle = state.inv.coins >= 5 ? '#f2b705' : '#cfc4a4';
       ctx.fill();
-      text(ctx, 'BUY 5c', r.x + r.w - 37, r.y + 19, 'bold 11px Arial', '#3a2c1a', 'center');
+      text(ctx, 'BUY ' + FERTILIZER_PRICE + 'c', r.x + r.w - 37, r.y + 19, 'bold 11px Arial', '#3a2c1a', 'center');
     }
   });
 
@@ -494,7 +494,7 @@ function drawRightPanel(ctx, state) {
   HINT_LINES.forEach((line, i) => {
     text(ctx, line, HINTS_BOX.x + 12, HINTS_BOX.y + 40 + i * 20, '12px Arial', '#5d4a2f', 'left');
   });
-  text(ctx, 'Fertilizer: 5c each, BUY with the Feed tool.', HINTS_BOX.x + 12, HINTS_BOX.y + 124, '12px Arial', '#5d4a2f', 'left');
+  text(ctx, 'Fertilizer: ' + FERTILIZER_PRICE + 'c each, BUY with the Feed tool.', HINTS_BOX.x + 12, HINTS_BOX.y + 124, '12px Arial', '#5d4a2f', 'left');
 }
 
 function drawParticles(ctx, state) {
@@ -529,7 +529,7 @@ function drawTitle(ctx, state) {
     'Hoe the wild beds, plant seeds, water them every day,',
     'and harvest each crop in its bonus season for DOUBLE pay.',
     'Radishes are quick, pumpkins are rich, cabbage loves winter.',
-    'Reach 150 coins by the end of Day 28 to win the year!',
+    'Reach ' + state.goal + ' coins by the end of Day 28 to win the year!',
   ];
   lines.forEach((line, i) => text(ctx, line, 640, 268 + i * 28, '16px Arial', INK, 'center'));
   text(ctx, 'Tools 1-5  •  Click a bed  •  SPACE ends the day  •  M mutes', 640, 420, '14px Arial', '#7a5a10', 'center');

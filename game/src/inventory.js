@@ -5,6 +5,8 @@
 
 import { CROPS } from './crops.js';
 
+export const FERTILIZER_PRICE = 8;
+
 export function createInventory() {
   return {
     coins: 30,
@@ -23,7 +25,7 @@ export function buySeed(inv, cropId) {
 }
 
 export function buyFertilizer(inv) {
-  const price = 5;
+  const price = FERTILIZER_PRICE;
   if (inv.coins < price) return false;
   inv.coins -= price;
   inv.fertilizer += 1;

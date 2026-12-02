@@ -12,10 +12,10 @@ A complete little gardening game for the make.fun **best-gardening-game-20261201
 - **Plant [2]** — sow the selected seed in a tilled bed.
 - **Water [3]** — soak the soil; wet soil grows, dry soil wilts after two days.
 - **Harvest [4]** — pick crops marked READY.
-- **Feed [5]** — fertilize a bed (crops grow twice as fast for 3 days); click the tool again to buy a bag for 5 coins.
+- **Feed [5]** — fertilize a bed (crops grow twice as fast for 3 days); click the tool again to buy a bag for 8 coins.
 - **SPACE** ends the day. **M** mutes. **R** restarts at the end screen.
 
-Six crops pay off on different schedules: Radish (2 days), Lettuce (3), Strawberry (4, Spring x2), Tomato (5, Summer x2), Pumpkin (7, Autumn x2), Cabbage (4, Winter x2). Winter slows every crop except cabbage by a day. Reach **150 coins by the end of Day 28** to win the year.
+Six crops pay off on different schedules: Radish (2 days, seed 3c / sells 5c), Lettuce (3, 4c / 7c), Strawberry (4, 6c / 11c, Spring x2), Tomato (5, 8c / 15c, Summer x2), Pumpkin (7, 10c / 21c, Autumn x2), Cabbage (4, 5c / 9c, Winter x2). Winter slows every crop except cabbage by a day. Reach **900 coins by the end of Day 28** to win the year — a well-played garden gets there on Day 27–28, a lazy one ends far short.
 
 ## Run it
 
@@ -29,7 +29,7 @@ No build step, no network requests, no external assets — vanilla JavaScript, c
 
 ## Screenshots
 
-`?scene=cover|planting|growth|harvest` stages the garden for each shot; `?selftest=1` runs a scripted playthrough in the browser and reports the result.
+`?scene=cover|planting|growth|harvest` stages the garden for each shot; `?selftest=1` runs a scripted playthrough in the browser and reports the result; `?autosim=1` plays greedy, steady and lazy 28-day years with the same player actions and reports the coin curve (used to tune the 900-coin goal).
 
 ## Entry
 

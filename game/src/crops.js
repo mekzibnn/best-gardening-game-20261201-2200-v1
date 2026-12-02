@@ -7,32 +7,32 @@ export const CROP_ORDER = ['radish', 'lettuce', 'strawberry', 'tomato', 'pumpkin
 
 export const CROPS = {
   radish: {
-    name: 'Radish', price: 3, sell: 8, days: 2,
+    name: 'Radish', price: 3, sell: 5, days: 2,
     color: '#d93838', leaf: '#3f9e4d', bonusSeason: null,
     blurb: 'Fast & cheap',
   },
   lettuce: {
-    name: 'Lettuce', price: 4, sell: 11, days: 3,
+    name: 'Lettuce', price: 4, sell: 7, days: 3,
     color: '#7bc043', leaf: '#5da32e', bonusSeason: null,
     blurb: 'Steady grower',
   },
   strawberry: {
-    name: 'Strawberry', price: 6, sell: 18, days: 4,
+    name: 'Strawberry', price: 6, sell: 11, days: 4,
     color: '#ef4d7b', leaf: '#2f8f3a', bonusSeason: 'spring',
     blurb: 'Spring star',
   },
   tomato: {
-    name: 'Tomato', price: 8, sell: 24, days: 5,
+    name: 'Tomato', price: 8, sell: 15, days: 5,
     color: '#e2483d', leaf: '#3a7d2c', bonusSeason: 'summer',
     blurb: 'Summer star',
   },
   pumpkin: {
-    name: 'Pumpkin', price: 10, sell: 34, days: 7,
+    name: 'Pumpkin', price: 10, sell: 21, days: 7,
     color: '#ef8f1f', leaf: '#4c8a2f', bonusSeason: 'autumn',
     blurb: 'Slow & rich',
   },
   cabbage: {
-    name: 'Cabbage', price: 5, sell: 15, days: 4,
+    name: 'Cabbage', price: 5, sell: 9, days: 4,
     color: '#8fc25a', leaf: '#6da344', bonusSeason: 'winter',
     blurb: 'Winter hardy',
   },
