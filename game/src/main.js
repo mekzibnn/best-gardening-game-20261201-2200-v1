@@ -503,6 +503,20 @@ function boot() {
 
   const scene = params.get('scene');
   if (scene) applyScene(state, scene);
+
+  // Debug views for screenshots / QA only: ?screen=summary|end.
+  const debugScreen = params.get('screen');
+  if (debugScreen === 'summary') {
+    state.screen = 'summary';
+    state.stats = { day: 12, grew: 5, matured: 2, wilted: 1, earnedToday: 24, basketCount: 3, totalHarvested: 9, totalEarned: 120 };
+  } else if (debugScreen === 'end') {
+    state.screen = 'end';
+    state.won = true;
+    state.inv.coins = 167;
+    state.stats.totalHarvested = 41;
+    state.stats.totalEarned = 210;
+  }
+
   attachInput(canvas, state, actions);
 
   let last = performance.now();
